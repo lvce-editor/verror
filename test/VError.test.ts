@@ -15,10 +15,13 @@ const createErrorWithStack = (
 }
 
 test('VError - missing child stack', () => {
-class DOMException extends Error {
+  class DOMException extends Error {
     constructor(message) {
       super(message)
-      Object.defineProperty(this, 'stack', { configurable: true, value: undefined })
+      Object.defineProperty(this, 'stack', {
+        configurable: true,
+        value: undefined,
+      })
       this.name = 'DOMException'
     }
   }
@@ -54,7 +57,7 @@ test('VError - merging stacks - parent stack does not include message', () => {
     'Unknown command "ElectronWindowAbout.open"',
     `  at exports.invoke (/test/packages/main-process/src/parts/Command/Command.js:64:13)
     at async exports.getResponse (/test/packages/main-process/src/parts/GetResponse/GetResponse.js:8:20)
-    at async MessagePortMain.handleMessage (/test/packages/main-process/src/parts/HandleMessagePort/HandleMessagePort.js:179:22)`
+    at async MessagePortMain.handleMessage (/test/packages/main-process/src/parts/HandleMessagePort/HandleMessagePort.js:179:22)`,
   )
   const verror = new VError(error, 'Failed to open about window')
   expect(verror.message).toBe(
@@ -83,12 +86,34 @@ test('VError - remove unnecessary Error prefix', () => {
 
 test('VError - rollup error', () => {
   const RollupError = class extends Error {
-    code: any
-    pos: any
-    id: any
-    loc: any
-    frame: any
-    constructor({ code, frame, id, loc, message, pos }) {
+    code: string
+    pos: number
+    id: string
+    loc: {
+      readonly column: number
+      readonly file: string
+      readonly line: number
+    }
+    frame: string
+    constructor({
+      code,
+      frame,
+      id,
+      loc,
+      message,
+      pos,
+    }: {
+      readonly code: string
+      readonly frame: string
+      readonly id: string
+      readonly loc: {
+        readonly column: number
+        readonly file: string
+        readonly line: number
+      }
+      readonly message: string
+      readonly pos: number
+    }) {
       super(message)
       this.code = code
       this.pos = pos
@@ -122,7 +147,7 @@ test('VError - rollup error', () => {
 
 test('VError - module not found', () => {
   const cause = createErrorWithStack(
-    'Cannot read properties of undefined (reading \'match\')',
+    "Cannot read properties of undefined (reading 'match')",
     'none',
   )
   const verror = new VError(
@@ -135,10 +160,9 @@ test('VError - module not found', () => {
 })
 
 test('VError - with codeFrame', () => {
-  const cause = new TypeError('x is not a function')
-  // @ts-ignore
-  cause.codeFrame = 'let x = 1;'
+  const cause = Object.assign(new TypeError('x is not a function'), {
+    codeFrame: 'let x = 1;',
+  })
   const verror = new VError(cause, 'failed ')
-  // @ts-ignore
-  expect(verror.codeFrame).toBe('let x = 1;')
+  expect(verror).toHaveProperty('codeFrame', 'let x = 1;')
 })

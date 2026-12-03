@@ -164,5 +164,5 @@ test('VError - with codeFrame', () => {
     codeFrame: 'let x = 1;',
   })
   const verror = new VError(cause, 'failed ')
-  expect(verror.codeFrame).toBe('let x = 1;')
+  expect(verror).toHaveProperty('codeFrame', 'let x = 1;')
 })

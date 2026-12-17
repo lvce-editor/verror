@@ -22,6 +22,7 @@
     "type-check": "tsc"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
     "singleQuote": true
   },

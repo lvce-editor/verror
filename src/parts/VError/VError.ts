@@ -3,10 +3,7 @@ import * as MergeStacks from '../MergeStacks/MergeStacks.ts'
 
 export class VError extends Error {
   constructor(error: unknown, message?: string) {
-    const combinedMessage = GetCombinedMessage.getCombinedMessage(
-      error,
-      message,
-    )
+    const combinedMessage = GetCombinedMessage.getCombinedMessage(error, message)
     super(combinedMessage)
     this.name = 'VError'
     if (error instanceof Error) {

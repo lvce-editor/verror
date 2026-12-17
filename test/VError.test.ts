@@ -1,11 +1,7 @@
 import { expect, test } from '@jest/globals'
 import { VError } from '../src/parts/VError/VError.js'
 
-const createErrorWithStack = (
-  message: string,
-  stack = message,
-  ErrorConstructor: new (message?: string) => Error = Error,
-): Error => {
+const createErrorWithStack = (message: string, stack = message, ErrorConstructor: new (message?: string) => Error = Error): Error => {
   const error = new ErrorConstructor(message)
   Object.defineProperty(error, 'stack', {
     configurable: true,
@@ -25,9 +21,7 @@ test('VError - missing child stack', () => {
       this.name = 'DOMException'
     }
   }
-  const cause = new DOMException(
-    'The requested version (1) is less than the existing version (6).',
-  )
+  const cause = new DOMException('The requested version (1) is less than the existing version (6).')
   const verror = new VError(cause, 'Failed to save IndexedDb value')
   expect(verror.stack).toMatch(
     'VError: Failed to save IndexedDb value: DOMException: The requested version (1) is less than the existing version (6).',
@@ -60,9 +54,7 @@ test('VError - merging stacks - parent stack does not include message', () => {
     at async MessagePortMain.handleMessage (/test/packages/main-process/src/parts/HandleMessagePort/HandleMessagePort.js:179:22)`,
   )
   const verror = new VError(error, 'Failed to open about window')
-  expect(verror.message).toBe(
-    'Failed to open about window: Unknown command "ElectronWindowAbout.open"',
-  )
+  expect(verror.message).toBe('Failed to open about window: Unknown command "ElectronWindowAbout.open"')
   expect(verror.stack).toContain('at exports.invoke (')
   expect(verror.stack).toContain('at async exports.getResponse (')
   expect(verror.stack).toContain('at async MessagePortMain.handleMessage (')
@@ -75,13 +67,8 @@ test('VError - remove unnecessary Error prefix', () => {
     configurable: true,
     value: undefined,
   })
-  const verror = new VError(
-    error,
-    'Failed to activate extension test.test-extension',
-  )
-  expect(verror.message).toBe(
-    'Failed to activate extension test.test-extension: Failed to import script /test/extension.js: Not found (404)',
-  )
+  const verror = new VError(error, 'Failed to activate extension test.test-extension')
+  expect(verror.message).toBe('Failed to activate extension test.test-extension: Failed to import script /test/extension.js: Not found (404)')
 })
 
 test('VError - rollup error', () => {
@@ -140,20 +127,12 @@ test('VError - rollup error', () => {
     pos: 236,
   })
   const verror = new VError(error, 'Failed to bundle js')
-  expect(verror.message).toBe(
-    'Failed to bundle js: Merge conflict marker encountered.',
-  )
+  expect(verror.message).toBe('Failed to bundle js: Merge conflict marker encountered.')
 })
 
 test('VError - module not found', () => {
-  const cause = createErrorWithStack(
-    "Cannot read properties of undefined (reading 'match')",
-    'none',
-  )
-  const verror = new VError(
-    cause,
-    'Utility process exited before ipc connection was established',
-  )
+  const cause = createErrorWithStack("Cannot read properties of undefined (reading 'match')", 'none')
+  const verror = new VError(cause, 'Utility process exited before ipc connection was established')
   expect(verror.stack).toMatch(
     "VError: Utility process exited before ipc connection was established: Cannot read properties of undefined (reading 'match')",
   )

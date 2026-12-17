@@ -22,6 +22,7 @@
     "type-check": "tsc"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
     "singleQuote": true
   },
@@ -55,7 +56,7 @@
     "@babel/preset-typescript": "^7.28.5",
     "@eslint/js": "10.0.1",
     "@jest/globals": "30.5.1",
-    "@lvce-editor/eslint-config": "^19.1.0",
+    "@lvce-editor/eslint-config": "^19.4.0",
     "@rollup/plugin-babel": "^7.0.0",
     "@types/eslint__js": "^9.14.0",
     "eslint": "^10.11.0",
